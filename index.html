@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape Room Quiz</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom, #87ceeb, #f0f8ff);
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+.container {
+  max-width: 800px;
+  margin: auto;
+  padding: 20px;
+}
+h1, h2 {
+  text-align: center;
+}
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  cursor: pointer;
+}
+.hidden {
+  display: none;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🏝️ Escape the Island!</h1>
+  <div id="intro">
+    <p>You woke up on an abandoned island! To escape, you must answer 8 tricky questions correctly. Each correct answer gives you a letter for the escape code. At the end, combine the letters in order to unlock your freedom!</p>
+    <button onclick="startGame()">Begin</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h2>Question <span id="qnum"></span>/8</h2>
+    <p id="questionText"></p>
+    <ul id="choices"></ul>
+  </div>
+
+  <div id="end" class="hidden">
+    <h2>Escape!</h2>
+    <p>You got 8 letters. Enter the code to escape the island:</p>
+    <input type="text" id="userCode" placeholder="Enter code (e.g., ABCD)" maxlength="8">
+    <button onclick="checkCode()">Submit Code</button>
+    <p id="result"></p>
+  </div>
+</div>
+
+<script>
+// All 15 questions
+const allQuestions = [
+  {q:"What does the law of large numbers state?", choices:["A. The probability of an event always increases over time","B. As the number of independent trials increases, the average result comes closer to a single value","C. Outcomes of experiments become completely predictable after many trials","D. Random events eventually stop occurring"], answer:"B"},
+  {q:"If P(A)=0 then event A will never happen.", choices:["True","False"], answer:"False"},
+  {q:"When two events cannot happen at the same time—like Event A: rolling a die greater than 4 and Event B: rolling a die less than 2—what is this situation called?", choices:["A. Independent events","B. Complementary events","C. Disjoint (mutually exclusive) events","D. Dependent events"], answer:"C"},
+  {q:"What is the correct format for the complement rule?", choices:["A. P(A) = 1 − P(not A)","B. P(not A) = 1 − P(A)","C. P(A) = P(not A) + 1","D. P(not A) = P(A) − 1"], answer:"B"},
+  {q:"If you take a black sock from a drawer, put it on, and then pull another sock, are these events independent?", choices:["A. Yes, because the first sock does not affect the second draw","B. Yes, because socks are always randomly chosen","C. No, because removing one sock changes the probability of the next draw","D. No, because the socks are the same color"], answer:"C"},
+  {q:"A fair coin is flipped 3 times. What is the probability of getting exactly 2 heads?", choices:["A. .375","B. .234","C. .676","D. .505"], answer:"A"},
+  {q:"A population has p=0.40. A sample of size n=100 is taken. Find the mean.", choices:[".4"], answer:".4"},
+  {q:"A population has p=0.08, n=50. Can we use a Normal model?", choices:["Yes","No"], answer:"No"},
+  {q:"A test is 90% accurate. A disease affects 10% of people. Find the probability someone has the disease given a positive test (approximate).", choices:["A. .3","B. .8","C. .5","D. .2"], answer:"A"},
+  {q:"If sample size increases from 50 → 200, what happens to SD?", choices:["Decreases","Increases"], answer:"Decreases"},
+  {q:"A test for a new strain of a disease is 85% accurate. This disease affects 20% of people. What is the approximate probability that someone has the disease given a positive test?", choices:["A. 0.2","B. 0.4","C. 0.6","D. 0.8"], answer:"B"},
+  {q:"If the sample size increases from n=50 to n=200, by what factor does the standard deviation change?", choices:["Doubles","Becomes half","Stays the same"], answer:"Becomes half"},
+  {q:"A population has p=0.03, with sample size n=200. Can we use a normal model?", choices:["No","Yes"], answer:"No"},
+  {q:"Two events A and B are such that P(A)=0.4, P(B)=0.5, and P(A∩B)=0. Which statement is true?", choices:["Events A and B are independent","Events A and B are mutually exclusive (disjoint)","Events A and B are both independent AND mutually exclusive","None of the above"], answer:"B"},
+  {q:"A security system correctly detects intruders 90% of the time and correctly ignores non-intruders 90% of the time. Only 15% of alerts are actual intrusions. What is the approximate probability that there is an intruder given that the alarm goes off?", choices:["A. 0.15","B. 0.30","C. 0.50","D. 0.75"], answer:"B"}
+];
+
+// Game state
+let gameQuestions = [];
+let currentQ = 0;
+let code = "";
+
+// Start game
+function startGame() {
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+
+  // Pick 8 random questions
+  gameQuestions = allQuestions.sort(() => 0.5 - Math.random()).slice(0,8);
+  currentQ = 0;
+  code = "";
+  showQuestion();
+}
+
+// Show question
+function showQuestion() {
+  document.getElementById('qnum').innerText = currentQ+1;
+  const q = gameQuestions[currentQ];
+  document.getElementById('questionText').innerText = q.q;
+  const ul = document.getElementById('choices');
+  ul.innerHTML = "";
+  q.choices.forEach(choice=>{
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.innerText = choice;
+    btn.onclick = ()=>checkAnswer(choice);
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+// Check answer
+function checkAnswer(selected){
+  const correct = gameQuestions[currentQ].answer;
+  // Assign code letter: last letter of answer (A/B/C/D or custom)
+  let codeLetter = selected[0].toUpperCase(); // take first char
+  code += codeLetter;
+
+  currentQ++;
+  if(currentQ >= 8){
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('end').classList.remove('hidden');
+    document.getElementById('userCode').value = code; // show the code to try
+  } else {
+    showQuestion();
+  }
+}
+
+// Check final code
+function checkCode(){
+  const userInput = document.getElementById('userCode').value.toUpperCase();
+  if(userInput === code){
+    document.getElementById('result').innerText = "🎉 You escaped the island! Congratulations!";
+  } else {
+    document.getElementById('result').innerText = "❌ Incorrect code. Try again!";
+  }
+}
+</script>
+</body>
+</html>
